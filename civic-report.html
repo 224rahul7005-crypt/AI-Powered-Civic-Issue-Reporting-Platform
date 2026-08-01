@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Civic Ticket — Report It. Track It. Fix It.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --asphalt:#24262A;
+    --asphalt-soft:#3A3D42;
+    --concrete:#E4E3DD;
+    --concrete-dark:#D6D4CC;
+    --paper:#F7F5EF;
+    --paint-yellow:#F5B700;
+    --safety-orange:#E8491D;
+    --hydrant-blue:#1E6E8C;
+    --signal-green:#2F8F46;
+    --ink:#1B1B18;
+    --ink-soft:#5B5B54;
+    --line:#B9B7AE;
+    --radius:2px;
+    --font-display:'Bebas Neue', sans-serif;
+    --font-body:'IBM Plex Sans', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--concrete);
+    background-image:
+      linear-gradient(var(--concrete-dark) 1px, transparent 1px),
+      linear-gradient(90deg, var(--concrete-dark) 1px, transparent 1px);
+    background-size:34px 34px;
+    color:var(--ink);
+    font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+  a{color:inherit;}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px;}
+
+  /* ---------- hazard divider ---------- */
+  .hazard-rule{
+    height:10px;
+    background:repeating-linear-gradient(-45deg, var(--paint-yellow) 0 18px, var(--asphalt) 18px 36px);
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar{background:var(--asphalt); color:var(--paper); position:sticky; top:0; z-index:40;}
+  .topbar-inner{display:flex; align-items:center; justify-content:space-between; padding:14px 24px; max-width:1180px; margin:0 auto;}
+  .brand{display:flex; align-items:center; gap:10px; font-family:var(--font-display); font-size:26px; letter-spacing:0.5px;}
+  .brand-mark{
+    width:30px;height:30px;border:2px solid var(--paint-yellow); border-radius:50%;
+    display:flex;align-items:center;justify-content:center; font-family:var(--font-mono); font-size:12px; color:var(--paint-yellow); font-weight:600;
+  }
+  .lookup{display:flex; align-items:center; gap:8px;}
+  .lookup input{
+    background:var(--asphalt-soft); border:1px solid #4d4f54; color:var(--paper);
+    font-family:var(--font-mono); font-size:13px; padding:8px 10px; border-radius:var(--radius); width:170px;
+  }
+  .lookup input::placeholder{color:#9a9c9f;}
+  .lookup button{
+    background:var(--paint-yellow); color:var(--asphalt); border:none; font-family:var(--font-mono);
+    font-weight:600; font-size:12px; padding:9px 12px; border-radius:var(--radius); cursor:pointer; letter-spacing:0.5px;
+  }
+
+  /* ---------- hero ---------- */
+  .hero{padding:56px 0 48px;}
+  .hero-grid{display:grid; grid-template-columns:1.05fr 0.95fr; gap:48px; align-items:start;}
+  .eyebrow{
+    font-family:var(--font-mono); font-size:12px; letter-spacing:2px; text-transform:uppercase;
+    color:var(--safety-orange); font-weight:600; margin-bottom:10px; display:flex; align-items:center; gap:8px;
+  }
+  .eyebrow::before{content:''; width:22px; height:2px; background:var(--safety-orange); display:inline-block;}
+  h1{
+    font-family:var(--font-display); font-size:clamp(44px, 6vw, 74px); line-height:0.94; letter-spacing:0.5px;
+    margin:0 0 18px; color:var(--ink);
+  }
+  h1 span{color:var(--hydrant-blue);}
+  .lede{font-size:16px; color:var(--ink-soft); max-width:46ch; line-height:1.55; margin-bottom:30px;}
+
+  .form-card{
+    background:var(--paper); border:1px solid var(--line); border-radius:var(--radius);
+    padding:24px; box-shadow:0 2px 0 var(--line);
+  }
+  .field{margin-bottom:16px;}
+  .field label{
+    display:block; font-family:var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:1px;
+    color:var(--ink-soft); margin-bottom:6px;
+  }
+  textarea, .text-input{
+    width:100%; font-family:var(--font-body); font-size:14.5px; padding:11px 12px; border:1.5px solid var(--line);
+    border-radius:var(--radius); background:#fff; color:var(--ink); resize:vertical; min-height:90px; line-height:1.5;
+  }
+  .text-input{min-height:unset;}
+  textarea:focus, .text-input:focus{outline:none; border-color:var(--hydrant-blue);}
+  .drop-zone{
+    border:1.5px dashed var(--line); border-radius:var(--radius); padding:16px; text-align:center;
+    font-size:13px; color:var(--ink-soft); cursor:pointer; background:#fff;
+  }
+  .drop-zone.has-file{border-style:solid; border-color:var(--signal-green); color:var(--ink);}
+  .drop-zone input{display:none;}
+  .row-2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .submit-btn{
+    width:100%; background:var(--ink); color:var(--paper); border:none; padding:14px; font-family:var(--font-display);
+    font-size:19px; letter-spacing:1px; border-radius:var(--radius); cursor:pointer; margin-top:6px;
+    transition:background .15s ease;
+  }
+  .submit-btn:hover{background:var(--asphalt-soft);}
+  .submit-btn:disabled{opacity:0.6; cursor:wait;}
+  .form-note{font-size:11.5px; color:var(--ink-soft); margin-top:10px; line-height:1.5;}
+
+  /* ---------- triage preview panel (signature element) ---------- */
+  .triage-panel{
+    background:var(--asphalt); color:var(--paper); border-radius:var(--radius); padding:26px;
+    position:relative; overflow:hidden; min-height:420px;
+  }
+  .triage-panel::before{
+    content:''; position:absolute; inset:0; background-image:repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 22px);
+    pointer-events:none;
+  }
+  .triage-head{font-family:var(--font-mono); font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#9a9c9f; margin-bottom:4px;}
+  .triage-title{font-family:var(--font-display); font-size:28px; letter-spacing:0.5px; margin-bottom:18px;}
+
+  .ticket-stub{
+    background:var(--paper); color:var(--ink); border-radius:var(--radius); padding:20px; position:relative;
+    transform:rotate(-1.2deg); box-shadow:0 10px 24px rgba(0,0,0,0.35);
+  }
+  .ticket-id{font-family:var(--font-mono); font-size:11px; color:var(--ink-soft); letter-spacing:1px;}
+  .stamp{
+    position:absolute; top:16px; right:18px; border:3px solid currentColor; border-radius:8px; padding:6px 10px;
+    font-family:var(--font-display); font-size:15px; letter-spacing:1.5px; transform:rotate(7deg); opacity:0.92;
+  }
+  .ticket-desc{font-size:13.5px; line-height:1.5; margin:26px 0 14px; color:var(--ink); min-height:38px;}
+  .gauge-row{display:flex; align-items:center; gap:16px; margin-top:6px;}
+  .gauge-label{font-family:var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--ink-soft);}
+  .reasoning{font-size:12px; color:var(--ink-soft); margin-top:14px; border-top:1px dashed var(--line); padding-top:12px; line-height:1.5;}
+  .triage-idle{color:#9a9c9f; font-size:13.5px; line-height:1.6; padding-top:60px; text-align:center;}
+  .triage-loading{color:var(--paint-yellow); font-family:var(--font-mono); font-size:13px; padding-top:60px; text-align:center;}
+
+  /* ---------- process strip ---------- */
+  .process{padding:20px 0 56px;}
+  .process-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:0; border-top:1.5px solid var(--asphalt); border-bottom:1.5px solid var(--asphalt);}
+  .process-step{padding:26px 22px; border-left:1.5px solid var(--asphalt);}
+  .process-step:first-child{border-left:none;}
+  .step-num{font-family:var(--font-mono); font-size:12px; color:var(--safety-orange); font-weight:600;}
+  .step-title{font-family:var(--font-display); font-size:22px; margin:6px 0 6px;}
+  .step-desc{font-size:13.5px; color:var(--ink-soft); line-height:1.5;}
+
+  /* ---------- community board ---------- */
+  .board{padding:8px 0 70px;}
+  .board-head{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:18px; flex-wrap:wrap; gap:10px;}
+  .board-title{font-family:var(--font-display); font-size:34px; letter-spacing:0.5px;}
+  .chips{display:flex; gap:8px; flex-wrap:wrap;}
+  .chip{
+    font-family:var(--font-mono); font-size:11.5px; padding:7px 12px; border-radius:20px; border:1.5px solid var(--asphalt);
+    background:transparent; cursor:pointer; letter-spacing:0.5px; color:var(--ink);
+  }
+  .chip.active{background:var(--asphalt); color:var(--paper);}
+  .board-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:18px; margin-top:20px;}
+  .card{
+    background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:18px; position:relative;
+    border-top:5px solid var(--ink-soft);
+  }
+  .card-top{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px;}
+  .card-id{font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);}
+  .badge{
+    font-family:var(--font-mono); font-size:10.5px; font-weight:600; letter-spacing:0.5px; text-transform:uppercase;
+    padding:4px 8px; border-radius:3px; color:#fff;
+  }
+  .card-desc{font-size:14px; line-height:1.5; margin:6px 0 14px;}
+  .card-foot{display:flex; justify-content:space-between; align-items:center; font-family:var(--font-mono); font-size:11px; color:var(--ink-soft); border-top:1px dashed var(--line); padding-top:10px;}
+  .priority-dot{width:8px;height:8px;border-radius:50%; display:inline-block; margin-right:6px;}
+  .empty-state{
+    grid-column:1/-1; text-align:center; padding:50px 20px; color:var(--ink-soft); font-size:14px;
+    border:1.5px dashed var(--line); border-radius:var(--radius);
+  }
+
+  footer{background:var(--asphalt); color:#9a9c9f; padding:28px 0; font-size:12.5px;}
+  footer .wrap{display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;}
+  footer .brand{color:var(--paper); font-size:18px;}
+
+  @media (max-width:860px){
+    .hero-grid{grid-template-columns:1fr;}
+    .process-grid{grid-template-columns:1fr;}
+    .process-step{border-left:none; border-top:1.5px solid var(--asphalt);}
+    .process-step:first-child{border-top:none;}
+    .row-2{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="brand-mark">CT</span> CIVIC TICKET</div>
+    <div class="lookup">
+      <input id="lookupInput" placeholder="Ticket ID e.g. PH-0731" />
+      <button onclick="lookupTicket()">FIND</button>
+    </div>
+  </div>
+</div>
+<div class="hazard-rule"></div>
+
+<div class="wrap hero">
+  <div class="hero-grid">
+    <div>
+      <div class="eyebrow">Community Reporting</div>
+      <h1>Report it.<br>Track it.<br><span>Get it fixed.</span></h1>
+      <p class="lede">Describe the problem in your own words. Our triage engine reads it, assigns a category and a priority in seconds, and routes it to the right crew — no forms to fumble through.</p>
+
+      <div class="form-card">
+        <div class="field">
+          <label for="descInput">What's the problem?</label>
+          <textarea id="descInput" placeholder="e.g. Deep pothole on the main road near the school gate, cars are swerving to avoid it and it's getting worse after the rain..."></textarea>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="locInput">Location</label>
+            <input class="text-input" id="locInput" placeholder="Street / landmark" />
+          </div>
+          <div class="field">
+            <label for="nameInput">Your name (optional)</label>
+            <input class="text-input" id="nameInput" placeholder="Anonymous" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Photo (optional)</label>
+          <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+            <input type="file" id="fileInput" accept="image/*" onchange="handleFile(event)" />
+            <span id="dropZoneText">Click to attach a photo of the issue</span>
+          </div>
+        </div>
+        <button class="submit-btn" id="submitBtn" onclick="submitReport()">FILE TICKET →</button>
+        <p class="form-note">Submitting runs your description through an AI triage pass for category and priority. Reports post to a shared community board visible to everyone using this page.</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="triage-panel">
+        <div class="triage-head">Live Triage Preview</div>
+        <div class="triage-title">AI Reading Your Report</div>
+        <div id="triageBody">
+          <div class="triage-idle">Start typing your report on the left — the triage stamp appears here once you file it.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap process">
+  <div class="process-grid">
+    <div class="process-step">
+      <div class="step-num">01 · FILE</div>
+      <div class="step-title">Describe it plainly</div>
+      <div class="step-desc">One text box. Say what's wrong and where — no dropdown maze, no jargon.</div>
+    </div>
+    <div class="process-step">
+      <div class="step-num">02 · TRIAGE</div>
+      <div class="step-title">AI stamps it</div>
+      <div class="step-desc">The engine reads intent and urgency, then assigns a category and a priority in real time.</div>
+    </div>
+    <div class="process-step">
+      <div class="step-num">03 · DISPATCH</div>
+      <div class="step-title">It joins the board</div>
+      <div class="step-desc">Your ticket posts to the community board, sorted by priority so the worst issues surface first.</div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap board">
+  <div class="board-head">
+    <div class="board-title">Community Board</div>
+    <div class="chips" id="chipRow">
+      <button class="chip active" data-cat="all" onclick="setFilter('all')">ALL</button>
+      <button class="chip" data-cat="pothole" onclick="setFilter('pothole')">POTHOLES</button>
+      <button class="chip" data-cat="garbage" onclick="setFilter('garbage')">GARBAGE</button>
+      <button class="chip" data-cat="water-leak" onclick="setFilter('water-leak')">WATER LEAKS</button>
+      <button class="chip" data-cat="streetlight" onclick="setFilter('streetlight')">STREET LIGHTS</button>
+      <button class="chip" data-cat="other" onclick="setFilter('other')">OTHER</button>
+    </div>
+  </div>
+  <div class="board-grid" id="boardGrid">
+    <div class="empty-state">Loading reports…</div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="brand">CIVIC TICKET</div>
+    <div>Reports are visible to everyone on this board · Demo prototype</div>
+  </div>
+</footer>
+
+<script>
+const CATEGORY_META = {
+  'pothole':     { label:'POTHOLE',      color:'#E8491D' },
+  'garbage':     { label:'GARBAGE',      color:'#6B6E52' },
+  'water-leak':  { label:'WATER LEAK',   color:'#1E6E8C' },
+  'streetlight': { label:'STREET LIGHT', color:'#B8860B' },
+  'other':       { label:'OTHER',        color:'#5B5B54' }
+};
+const PRIORITY_META = {
+  'high':   { label:'HIGH',   color:'#E8491D' },
+  'medium': { label:'MEDIUM', color:'#F5B700' },
+  'low':    { label:'LOW',    color:'#2F8F46' }
+};
+
+let uploadedFileName = null;
+let currentFilter = 'all';
+let allReports = [];
+
+function handleFile(e){
+  const f = e.target.files[0];
+  const zone = document.getElementById('dropZone');
+  const txt = document.getElementById('dropZoneText');
+  if(f){
+    uploadedFileName = f.name;
+    zone.classList.add('has-file');
+    txt.textContent = '✓ ' + f.name + ' attached';
+  }
+}
+
+function ticketId(category){
+  const prefixMap = {pothole:'PH', garbage:'GB', 'water-leak':'WL', streetlight:'SL', other:'OT'};
+  const p = prefixMap[category] || 'OT';
+  const now = new Date();
+  const mm = String(now.getMonth()+1).padStart(2,'0');
+  const dd = String(now.getDate()).padStart(2,'0');
+  const rand = Math.floor(Math.random()*900+100);
+  return `${p}-${mm}${dd}-${rand}`;
+}
+
+async function classify(description, location){
+  const prompt = `You are a civic issue triage system. Read the citizen report below and classify it.
+
+Report: "${description}"
+Location: "${location || 'not specified'}"
+
+Respond with ONLY a raw JSON object, no markdown fences, no preamble, in exactly this shape:
+{"category":"pothole|garbage|water-leak|streetlight|other","priority":"high|medium|low","reason":"one short sentence, under 18 words, explaining the priority call"}
+
+Guidance: potholes near schools/highways/blind curves or that could cause accidents are high priority. Garbage that is described as piling up, blocking a road, or attracting pests is high; routine collection misses are medium/low. Water leaks that mention flooding, bursting, or contamination are high; slow drips are low/medium. Streetlight outages on busy roads or in areas mentioned as unsafe/dark are high; isolated single-bulb outages are low.`;
+
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-6",
+      max_tokens: 300,
+      messages: [{ role: "user", content: prompt }]
+    })
+  });
+  const data = await response.json();
+  const text = (data.content || []).map(b => b.text || "").join("").trim();
+  const clean = text.replace(/```json|```/g, "").trim();
+  return JSON.parse(clean);
+}
+
+function keywordFallback(description){
+  const d = description.toLowerCase();
+  let category = 'other';
+  if(/pothole|road crack|asphalt|street failure|road damage/.test(d)) category = 'pothole';
+  else if(/garbage|trash|waste|dump|litter/.test(d)) category = 'garbage';
+  else if(/water leak|pipe|flood|burst|sewage|drain/.test(d)) category = 'water-leak';
+  else if(/street ?light|lamp|bulb|dark street/.test(d)) category = 'streetlight';
+  let priority = 'medium';
+  if(/urgent|danger|accident|children|school|flooding|highway|blocking/.test(d)) priority = 'high';
+  else if(/minor|small|slight/.test(d)) priority = 'low';
+  return { category, priority, reason:'Estimated from keywords (AI triage unavailable).' };
+}
+
+function renderTriagePreview(state, payload){
+  const body = document.getElementById('triageBody');
+  if(state === 'loading'){
+    body.innerHTML = `<div class="triage-loading">◆ ◆ ◆ &nbsp; Reading report, assigning category &amp; priority…</div>`;
+    return;
+  }
+  if(state === 'idle'){
+    body.innerHTML = `<div class="triage-idle">Start typing your report on the left — the triage stamp appears here once you file it.</div>`;
+    return;
+  }
+  const cat = CATEGORY_META[payload.category] || CATEGORY_META.other;
+  const pri = PRIORITY_META[payload.priority] || PRIORITY_META.medium;
+  body.innerHTML = `
+    <div class="ticket-stub">
+      <div class="stamp" style="color:${cat.color}">${cat.label}</div>
+      <div class="ticket-id">TICKET #${payload.id}</div>
+      <div class="ticket-desc">${escapeHtml(payload.description)}</div>
+      <div class="gauge-row">
+        <span class="priority-dot" style="background:${pri.color}"></span>
+        <span class="gauge-label">Priority: <strong style="color:${pri.color}">${pri.label}</strong></span>
+      </div>
+      <div class="reasoning">${escapeHtml(payload.reason)}</div>
+    </div>`;
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str || '';
+  return div.innerHTML;
+}
+
+async function submitReport(){
+  const descEl = document.getElementById('descInput');
+  const locEl = document.getElementById('locInput');
+  const nameEl = document.getElementById('nameInput');
+  const btn = document.getElementById('submitBtn');
+  const description = descEl.value.trim();
+  const location = locEl.value.trim();
+  const name = nameEl.value.trim() || 'Anonymous';
+
+  if(!description){
+    descEl.focus();
+    descEl.style.borderColor = '#E8491D';
+    setTimeout(()=>{ descEl.style.borderColor = ''; }, 1200);
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'TRIAGING…';
+  renderTriagePreview('loading');
+
+  let result;
+  try{
+    result = await classify(description, location);
+  }catch(err){
+    console.error('Triage error, using fallback:', err);
+    result = keywordFallback(description);
+  }
+
+  const id = ticketId(result.category);
+  const report = {
+    id, description, location, name,
+    category: result.category, priority: result.priority, reason: result.reason,
+    hasPhoto: !!uploadedFileName,
+    createdAt: new Date().toISOString()
+  };
+
+  renderTriagePreview('done', report);
+
+  try{
+    await window.storage.set('report:' + id, JSON.stringify(report), true);
+  }catch(err){
+    console.error('Storage error:', err);
+  }
+
+  allReports.unshift(report);
+  renderBoard();
+
+  descEl.value = '';
+  locEl.value = '';
+  nameEl.value = '';
+  uploadedFileName = null;
+  document.getElementById('dropZone').classList.remove('has-file');
+  document.getElementById('dropZoneText').textContent = 'Click to attach a photo of the issue';
+  btn.disabled = false;
+  btn.textContent = 'FILE TICKET →';
+}
+
+function setFilter(cat){
+  currentFilter = cat;
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.cat === cat));
+  renderBoard();
+}
+
+function priorityRank(p){ return { high:0, medium:1, low:2 }[p] ?? 3; }
+
+function renderBoard(){
+  const grid = document.getElementById('boardGrid');
+  let list = currentFilter === 'all' ? allReports : allReports.filter(r => r.category === currentFilter);
+  list = [...list].sort((a,b) => priorityRank(a.priority) - priorityRank(b.priority) || new Date(b.createdAt) - new Date(a.createdAt));
+
+  if(list.length === 0){
+    grid.innerHTML = `<div class="empty-state">No reports here yet. File one above — it'll be the first pin on the board.</div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(r => {
+    const cat = CATEGORY_META[r.category] || CATEGORY_META.other;
+    const pri = PRIORITY_META[r.priority] || PRIORITY_META.medium;
+    const when = new Date(r.createdAt).toLocaleDateString(undefined, { month:'short', day:'numeric' });
+    return `
+      <div class="card" style="border-top-color:${cat.color}">
+        <div class="card-top">
+          <span class="card-id">#${r.id}</span>
+          <span class="badge" style="background:${cat.color}">${cat.label}</span>
+        </div>
+        <div class="card-desc">${escapeHtml(r.description)}</div>
+        <div class="card-foot">
+          <span><span class="priority-dot" style="background:${pri.color}"></span>${pri.label}</span>
+          <span>${escapeHtml(r.location || 'No location')} · ${when}</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function loadReports(){
+  try{
+    const listing = await window.storage.list('report:', true);
+    const keys = (listing && listing.keys) || [];
+    const results = await Promise.all(keys.map(async k => {
+      try{
+        const res = await window.storage.get(k, true);
+        return res ? JSON.parse(res.value) : null;
+      }catch(e){ return null; }
+    }));
+    allReports = results.filter(Boolean);
+  }catch(err){
+    console.error('Load error:', err);
+    allReports = [];
+  }
+  renderBoard();
+}
+
+function lookupTicket(){
+  const input = document.getElementById('lookupInput');
+  const val = input.value.trim().toUpperCase();
+  if(!val) return;
+  const found = allReports.find(r => r.id.toUpperCase().includes(val));
+  if(found){
+    setFilter('all');
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    const target = document.querySelector(`.card-id`);
+    document.getElementById('boardGrid').scrollIntoView({ behavior:'smooth', block:'start' });
+    renderTriagePreview('done', found);
+  }else{
+    alert('No ticket found matching "' + input.value + '"');
+  }
+}
+
+loadReports();
+</script>
+
+</body>
+</html>
